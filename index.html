@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>관리자앱 - Builder-a4u v1.2.2</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>관리자앱 - Builder-a4u v1.2.3</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -96,6 +99,22 @@
 var SHARED_CLIENT_ID = '888946226553-slfvr63ei4trs1k9pibokscola24uhvl.apps.googleusercontent.com';
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytV510VqjSklzPdrtGQeTs-fcGiRl3COctikpSz_gJj1vNIjpklLuZ1YNbbZXpFflO5Q/exec';
 var state = { email:'', idToken:'', accessToken:'', users:[], pendingCount:0 };
+// v1.2.3 자동 업데이트: 열 때마다 서버에 최신 버전이 있는지 물어보고, 다르면 알아서 새로고침. ?v= 안 쳐도 됨.
+function checkForUpdate(){
+  try{
+    var cur = APP_VERSION;
+    // ?_check=시간 을 붙여서 캐시 안 타고 새로 받아온다
+    fetch(window.location.pathname + '?_check=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var m = txt.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        if(m && m[1] && m[1] !== cur){
+          window.location.replace(window.location.pathname + '?v=' + encodeURIComponent(m[1]) + '&t=' + Date.now());
+        }
+      }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(checkForUpdate, 300);
 // v1.1 로그인 유지: localStorage에 1시간짜리 세션 저장. 닫았다 다시 열어도 1시간 안에는 자동 로그인.
 function saveAdminSession(obj){
   try{
@@ -114,7 +133,7 @@ function loadAdminSession(){
   }catch(e){ return null; }
 }
 // 버전관리: 버전은 여기 한 곳만 바꾸면 헤더/타이틀에 다 반영된다. 파일 덮어쓸 때 버전만 올리면 된다.
-var APP_VERSION = 'v1.2.2';
+var APP_VERSION = 'v1.2.3';
 var APP_BUILD = '2026-12-04';
 var APP_CHANGELOG = 'v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시';
 function renderVersion(){
