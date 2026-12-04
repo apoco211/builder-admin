@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>관리자앱 - Builder-a4u v1.2.3</title>
+<title>관리자앱 - Builder-a4u v1.3.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -73,8 +73,7 @@
     <div class="mini" id="listMsg" style="margin-top:8px"></div>
     <div id="list"></div>
     <div class="card" style="background:#fffbeb;border-color:#fde68a">
-      <div style="font-weight:800;font-size:13px">G3에서 만들 것</div>
-      <div class="mini">승인 / 기간 설정은 G2에서 연결했습니다. 상세 보기는 G3에서 만듭니다.</div>
+      <details><summary style="font-weight:800;font-size:13px;cursor:pointer">📖 관리자 사용법 (눌러서 보기)</summary><div class="mini" style="margin-top:8px;line-height:1.8">1. 대기인 사람 찾기: 목록에서 노란색 대기 배지를 찾아요.<br>2. 수락하기: 플랜(체험/프로/특별) + 일수(1~3650일)를 정하고 수락하면, 아래에 카톡으로 보낼 안내문이 자동으로 나와요.<br>3. 기간 연장: 승인된 사람 카드에서 기간 연장을 누르면 같은 창에서 연장해요.<br>4. 상세 보기: 상세 버튼을 누르면 연락처와 신청 사유가 보여요. 연락처는 목록에는 절대 안 나와요.<br>5. 삭제: 삭제하면 users에서 빠지고, requests에는 삭제됨으로 남아요. 관리자는 삭제 안 돼요.<br>6. 연락할 때: 상세에서 연락처 복사해서 카톡으로 안내문을 보내면 돼요.</div></details>
       <div class="row" style="margin-top:10px">
         
         
@@ -91,9 +90,24 @@
       <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">기간 (일수 - 직접 입력 가능)</label><div class="row" style="margin-top:6px"><input id="approveDays" type="number" inputmode="numeric" min="1" max="3650" value="7" style="flex:1"><span class="mini" style="align-self:center">일</span></div><div class="row" style="margin-top:6px"><button class="btn day-chip" type="button" data-days="7" style="width:auto;padding:6px 10px;font-size:12px">7일</button><button class="btn day-chip" type="button" data-days="30" style="width:auto;padding:6px 10px;font-size:12px">30일</button><button class="btn day-chip" type="button" data-days="90" style="width:auto;padding:6px 10px;font-size:12px">90일</button><button class="btn day-chip" type="button" data-days="365" style="width:auto;padding:6px 10px;font-size:12px">365일</button><button class="btn day-chip" type="button" data-days="3650" style="width:auto;padding:6px 10px;font-size:12px">10년(3650일)</button></div><div class="mini" style="margin-top:6px">1~3650일 사이로 직접 숫자를 적어도 돼요. 예: 14일, 100일, 1000일</div></div>
       <div class="mini" style="margin-top:8px">수락하면 상태가 승인됨으로 바뀌고, 기간이 오늘부터 일수만큼 정해집니다. 체험이면 체험 종료일, 프로/특별이면 유료 종료일에 들어갑니다.</div>
       <div class="row" style="margin-top:12px"><button class="btn btn-dark" id="approveConfirm" type="button">수락하기</button></div>
-      <div class="mini" id="approveMsg" style="margin-top:8px"></div>
+      <div class="mini" id="approveMsg" style="margin-top:8px"></div><div id="autoGuideBox" class="hidden" style="margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px"><div style="font-weight:800;font-size:13px">📩 카톡으로 보낼 안내문 (자동 생성)</div><div class="mini" id="autoGuideText" style="margin-top:6px;white-space:pre-line;line-height:1.7"></div><div class="row" style="margin-top:8px"><button class="btn btn-dark" id="copyGuideBtn" type="button">안내문 복사하기</button></div><div class="mini" id="copyGuideMsg" style="margin-top:6px"></div></div>
     </div>
   </div>
+
+<div id="detailModal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center;z-index:60">
+  <div class="card" style="width:100%;max-width:720px;margin:0 10px 10px;border-radius:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800" id="detailTitle">상세</div><button class="btn" id="detailClose" type="button" style="width:auto;padding:6px 10px;font-size:12px">닫기</button></div>
+    <div class="mini" id="detailMsg" style="margin-top:6px">불러오는 중...</div>
+    <div id="detailBody" class="hidden" style="margin-top:10px;font-size:14px;line-height:1.8">
+      <div><b>이름:</b> <span id="dName"></span></div>
+      <div><b>이메일:</b> <span id="dEmail"></span></div>
+      <div><b>상태 / 플랜:</b> <span id="dStatusPlan"></span></div>
+      <div><b>기간:</b> <span id="dPeriod"></span></div>
+      <div style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:10px;margin-top:8px"><b>연락처 (관리자만):</b> <span id="dContact"></span><br><button class="btn" id="copyContactBtn" type="button" style="margin-top:8px">연락처 복사</button></div>
+      <div style="margin-top:8px"><b>신청 사유:</b><br><span id="dMessage" style="white-space:pre-line"></span></div>
+    </div>
+  </div>
+</div>
 
 <script>
 var SHARED_CLIENT_ID = '888946226553-slfvr63ei4trs1k9pibokscola24uhvl.apps.googleusercontent.com';
@@ -133,7 +147,7 @@ function loadAdminSession(){
   }catch(e){ return null; }
 }
 // 버전관리: 버전은 여기 한 곳만 바꾸면 헤더/타이틀에 다 반영된다. 파일 덮어쓸 때 버전만 올리면 된다.
-var APP_VERSION = 'v1.2.3';
+var APP_VERSION = 'v1.3.0';
 var APP_BUILD = '2026-12-04';
 var APP_CHANGELOG = 'v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시';
 function renderVersion(){
@@ -326,7 +340,7 @@ function renderList(){
       + '<div class="item-top"><span class="name">' + escapeHtml(displayName) + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
       + '<div class="email">' + escapeHtml(u.email || '') + '</div>'
       + '<div class="meta">' + (period || '-') + '</div>'
-      + '<div class="row" style="margin-top:10px"><button class="btn approve-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(u.name||'') + '">' + (u.status==='approved' ? '기간 연장' : '수락하기') + '</button><button class="btn" type="button" disabled>상세 (G3)</button></div>'
+      + '<div class="row" style="margin-top:10px"><button class="btn approve-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(u.name||'') + '">' + (u.status==='approved' ? '기간 연장' : '수락하기') + '</button><button class="btn detail-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(displayName) + '">상세</button></div>'
       + '<div class="row" style="margin-top:6px">' + delBtn + '</div>'
       + '</div>';
   }).join('');
@@ -376,7 +390,16 @@ async function confirmApprove(){
     if(data && data.error === 'not_admin'){ $('approveMsg').innerHTML = '<span class="err">관리자가 아닙니다.</span>'; return; }
     if(!data || !data.ok){ $('approveMsg').innerHTML = '<span class="err">수락 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
     $('approveMsg').innerHTML = '<span class="ok">✅ 수락 완료: ' + (data.user && data.user.email || approveTargetEmail) + '</span>';
-    setTimeout(function(){ closeApprove(); loadList(); }, 600);
+    // G4 자동 안내문 1종: 수락 직후 카톡용 안내문 자동 생성
+    try{
+      var endDate = (plan==='trial' ? (data.user && data.user.trial_end) : (data.user && data.user.paid_until)) || '';
+      var planKo = plan==='trial' ? '체험' : (plan==='pro' ? '프로' : '특별');
+      var guide = '안녕하세요, ' + (state.users.find(function(x){return x.email===approveTargetEmail;})?.name || '') + '님!\n빌더앱 승인이 완료됐어요. 🎉\n\n플랜: ' + planKo + ' (' + days + '일)\n종료일: ' + endDate + '\n\n이제 빌더앱에서 로그인하면 바로 사용할 수 있어요.\n로그인이 안 되면 이 채팅으로 알려주세요!';
+      $('autoGuideText').textContent = guide;
+      $('autoGuideBox').classList.remove('hidden');
+      $('copyGuideMsg').textContent = '';
+    }catch(e){}
+    setTimeout(function(){ loadList(); }, 600);
   }catch(e){ $('approveMsg').innerHTML = '<span class="err">수락 실패: ' + e.message + '</span>'; }
 }
 $('approvePlan').addEventListener('change', function(){
@@ -422,6 +445,46 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('.delete-one');
   if(b){ confirmDelete(b.getAttribute('data-email'), b.getAttribute('data-name')); }
 });
+
+
+$('copyGuideBtn').addEventListener('click', function(){
+  var txt = $('autoGuideText').textContent || '';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ $('copyGuideMsg').innerHTML = '<span class="ok">✅ 복사됐어요. 카톡에 붙여넣으면 돼요.</span>'; }); }
+  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); $('copyGuideMsg').innerHTML='<span class="ok">✅ 복사됐어요.</span>';}catch(e){} ta.remove(); }
+});
+function openDetail(email, name){
+  $('detailTitle').textContent = (name || '(이름 없음)') + ' 상세';
+  $('detailMsg').textContent = '불러오는 중...';
+  $('detailBody').classList.add('hidden');
+  $('detailModal').classList.remove('hidden'); $('detailModal').style.display='flex';
+  fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_detail', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:email})})
+    .then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok){ $('detailMsg').innerHTML = '<span class="err">불러오기 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
+      var d = data.detail || {};
+      $('detailMsg').textContent = '';
+      $('detailBody').classList.remove('hidden');
+      $('dName').textContent = d.name || '(이름 없음)';
+      $('dEmail').textContent = d.email || '';
+      $('dStatusPlan').textContent = statusLabel(d.status) + ' / ' + planLabel(d.plan);
+      $('dPeriod').textContent = (d.trial_end ? '체험 종료: ' + d.trial_end : '') + (d.paid_until ? '유료 종료: ' + d.paid_until : '') || '-';
+      $('dContact').textContent = d.contact || '(연락처 없음)';
+      $('dMessage').textContent = d.message || '(사유 없음)';
+    }).catch(function(e){ $('detailMsg').innerHTML = '<span class="err">불러오기 실패: ' + e.message + '</span>'; });
+}
+function closeDetail(){ $('detailModal').classList.add('hidden'); $('detailModal').style.display='none'; }
+$('detailClose').addEventListener('click', closeDetail);
+$('detailModal').addEventListener('click', function(e){ if(e.target===$('detailModal')) closeDetail(); });
+$('copyContactBtn').addEventListener('click', function(){
+  var txt = $('dContact').textContent || '';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ $('detailMsg').innerHTML = '<span class="ok">✅ 연락처 복사됐어요.</span>'; }); }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.detail-one');
+  if(b){ openDetail(b.getAttribute('data-email'), b.getAttribute('data-name')); }
+});
+// 수락창 닫을 때 자동 안내문도 숨기기
+var _origCloseApprove = closeApprove;
+closeApprove = function(){ try{ $('autoGuideBox').classList.add('hidden'); }catch(e){} _origCloseApprove(); };
 
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
