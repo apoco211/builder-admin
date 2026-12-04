@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>관리자앱 - Builder-a4u v1.2.1</title>
+<title>관리자앱 - Builder-a4u v1.2.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -16,6 +16,8 @@
   .btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
   .btn-dark{background:#0f172a;color:#fff;border-color:#0f172a}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-danger{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+  .btn-danger:disabled{background:#fff;border-color:#e2e8f0;color:#94a3b8}
   .row{display:flex;gap:8px}
   .row .btn{flex:1}
   input,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px 12px;font-size:14px;outline:none;background:#fff}
@@ -37,7 +39,7 @@
 <body>
 <div class="wrap">
   <h1>관리자앱 <span data-app-version>v1.1.1</span> <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">로그인 1시간 유지</span></h1>
-  <div class="sub">가입 요청을 보고, 수락하고, 기간을 정합니다. 연락처는 목록에 안 뜹니다. 상세는 G3에서 만듭니다.<div class="mini" id="appBuild" style="margin-top:4px">2026-12-04 · v1.2.1: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시</div></div>
+  <div class="sub">가입 요청을 보고, 수락하고, 기간을 정합니다. 연락처는 목록에 안 뜹니다. 상세는 G3에서 만듭니다.<div class="mini" id="appBuild" style="margin-top:4px">2026-12-04 · v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시</div></div>
 
   <div class="card" id="loginCard">
     <div style="font-weight:800;font-size:14px">관리자 로그인</div>
@@ -112,9 +114,9 @@ function loadAdminSession(){
   }catch(e){ return null; }
 }
 // 버전관리: 버전은 여기 한 곳만 바꾸면 헤더/타이틀에 다 반영된다. 파일 덮어쓸 때 버전만 올리면 된다.
-var APP_VERSION = 'v1.2.1';
+var APP_VERSION = 'v1.2.2';
 var APP_BUILD = '2026-12-04';
-var APP_CHANGELOG = 'v1.2.1: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시';
+var APP_CHANGELOG = 'v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시';
 function renderVersion(){
   try{
     var els = document.querySelectorAll('[data-app-version]');
@@ -296,11 +298,17 @@ function renderList(){
     if(u.trial_end) period += '<br>체험 종료: ' + u.trial_end;
     if(u.paid_until) period += '<br>유료 종료: ' + u.paid_until;
     // 연락처는 목록에 절대 안 띄운다. 상세(G3)에서만 관리자용으로 본다.
+    var displayName = u.name || '';
+    if(!displayName && (String(u.plan||'').toLowerCase()==='gm' || String(u.plan||'').toLowerCase()==='admin')) displayName = '관리자';
+    if(!displayName) displayName = '(이름 없음)';
+    var isAdminRow = (String(u.plan||'').toLowerCase()==='gm' || String(u.plan||'').toLowerCase()==='admin');
+    var delBtn = isAdminRow ? '<button class="btn btn-danger" type="button" disabled>관리자 삭제 안 됨</button>' : '<button class="btn btn-danger delete-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(displayName) + '">삭제</button>';
     return '<div class="item">'
-      + '<div class="item-top"><span class="name">' + escapeHtml(u.name || '(이름 없음)') + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
+      + '<div class="item-top"><span class="name">' + escapeHtml(displayName) + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
       + '<div class="email">' + escapeHtml(u.email || '') + '</div>'
       + '<div class="meta">' + (period || '-') + '</div>'
       + '<div class="row" style="margin-top:10px"><button class="btn approve-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(u.name||'') + '">' + (u.status==='approved' ? '기간 연장' : '수락하기') + '</button><button class="btn" type="button" disabled>상세 (G3)</button></div>'
+      + '<div class="row" style="margin-top:6px">' + delBtn + '</div>'
       + '</div>';
   }).join('');
 }
@@ -374,6 +382,26 @@ document.addEventListener('click', function(e){
     var isExt = b.textContent.trim() === '기간 연장';
     openApprove(em, nm, isExt);
   }
+});
+
+async function confirmDelete(email, name){
+  var label = (name || '(이름 없음)') + ' · ' + email;
+  if(!confirm('정말 삭제할까요?\n' + label + '\n\n이 사람은 다시 로그인 못 해요.\n신청 내역은 requests에 삭제됨으로 남아요.')) return;
+  $('listMsg').textContent = '삭제하는 중입니다...';
+  try{
+    var res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_delete', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:email})});
+    var data = await res.json();
+    if(data && data.error === 'not_admin'){ $('listMsg').innerHTML = '<span class="err">관리자가 아닙니다.</span>'; return; }
+    if(data && data.error === 'cannot_delete_admin'){ $('listMsg').innerHTML = '<span class="err">관리자는 삭제할 수 없어요.</span>'; return; }
+    if(data && data.error === 'cannot_delete_self'){ $('listMsg').innerHTML = '<span class="err">자기 자신은 삭제할 수 없어요.</span>'; return; }
+    if(!data || !data.ok){ $('listMsg').innerHTML = '<span class="err">삭제 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
+    $('listMsg').innerHTML = '<span class="ok">✅ 삭제 완료: ' + email + '</span>';
+    loadList();
+  }catch(e){ $('listMsg').innerHTML = '<span class="err">삭제 실패: ' + e.message + '</span>'; }
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.delete-one');
+  if(b){ confirmDelete(b.getAttribute('data-email'), b.getAttribute('data-name')); }
 });
 
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
