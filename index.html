@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>builder-admin</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>관리자앱 - Builder-a4u v1.3.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -16,6 +19,8 @@
   .btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
   .btn-dark{background:#0f172a;color:#fff;border-color:#0f172a}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-danger{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+  .btn-danger:disabled{background:#fff;border-color:#e2e8f0;color:#94a3b8}
   .row{display:flex;gap:8px}
   .row .btn{flex:1}
   input,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px 12px;font-size:14px;outline:none;background:#fff}
@@ -31,21 +36,13 @@
   .meta{font-size:12px;color:#334155;margin-top:6px;line-height:1.7}
   .mini{font-size:12px;color:#64748b;line-height:1.6}
   .ok{color:#15803d}.err{color:#dc2626}
-  .hidden{display:none}
+  .hidden{display:none !important}
 </style>
-<link rel="manifest" href="./manifest.json?v=0.1-1796395959344">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=0.1-1796395959344">
-<meta name="theme-color" content="#10b981">
-<meta name="apple-mobile-web-app-title" content="builder-admin">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.1-1796395959344">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=0.1-1796395959344">
 </head>
 <body>
 <div class="wrap">
-  <h1>관리자앱 v0.1-G1 <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">P2-G1 목록만</span></h1>
-  <div class="sub">가입 요청 목록만 보여줍니다. 연락처는 목록에 안 뜹니다.<br>승인 / 기간 설정은 G2에서 만듭니다.</div>
+  <h1>관리자앱 <span data-app-version>v1.1.1</span> <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">로그인 1시간 유지</span></h1>
+  <div class="sub">가입 요청을 보고, 수락하고, 기간을 정합니다. 연락처는 목록에 안 뜹니다. 상세는 G3에서 만듭니다.<div class="mini" id="appBuild" style="margin-top:4px">2026-12-04 · v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시</div></div>
 
   <div class="card" id="loginCard">
     <div style="font-weight:800;font-size:14px">관리자 로그인</div>
@@ -71,17 +68,43 @@
     </div>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="reloadBtn" type="button">새로고침</button>
-      <button class="btn" id="approveBtn" type="button" disabled>승인 (G2에서 만듦)</button>
+      <button class="btn" id="approveBtn" type="button">선택한 사람 수락하기 (아래 목록에서 선택)</button>
     </div>
     <div class="mini" id="listMsg" style="margin-top:8px"></div>
     <div id="list"></div>
     <div class="card" style="background:#fffbeb;border-color:#fde68a">
-      <div style="font-weight:800;font-size:13px">G2에서 만들 것</div>
-      <div class="mini">승인 버튼 / 기간 설정 버튼은 지금은 눌리지 않게 해뒀습니다. G2에서 연결합니다.</div>
+      <details><summary style="font-weight:800;font-size:13px;cursor:pointer">📖 관리자 사용법 (눌러서 보기)</summary><div class="mini" style="margin-top:8px;line-height:1.8">1. 대기인 사람 찾기: 목록에서 노란색 대기 배지를 찾아요.<br>2. 수락하기: 플랜(체험/프로/특별) + 일수(1~3650일)를 정하고 수락하면, 아래에 카톡으로 보낼 안내문이 자동으로 나와요.<br>3. 기간 연장: 승인된 사람 카드에서 기간 연장을 누르면 같은 창에서 연장해요.<br>4. 상세 보기: 상세 버튼을 누르면 연락처와 신청 사유가 보여요. 연락처는 목록에는 절대 안 나와요.<br>5. 삭제: 삭제하면 users에서 빠지고, requests에는 삭제됨으로 남아요. 관리자는 삭제 안 돼요.<br>6. 연락할 때: 상세에서 연락처 복사해서 카톡으로 안내문을 보내면 돼요.</div></details>
       <div class="row" style="margin-top:10px">
-        <button class="btn" type="button" disabled>기간 설정 (G2)</button>
-        <button class="btn" type="button" disabled>상세 보기 (G3)</button>
+        
+        
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="approveModal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center;z-index:50">
+    <div class="card" style="width:100%;max-width:720px;margin:0 10px 10px;border-radius:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800" id="approveTitle">수락하기</div><button class="btn" id="approveClose" onclick="document.getElementById('approveModal').style.display='none'; document.getElementById('approveModal').classList.add('hidden');" type="button" style="width:auto;padding:6px 10px;font-size:12px">닫기</button></div>
+      <div class="mini" id="approveTarget" style="margin-top:6px"></div>
+      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">권한 (플랜)</label><select id="approvePlan" style="margin-top:6px"><option value="trial">체험 - 체험용</option><option value="pro">프로 - 정식 유료</option><option value="special">특별 - 지인/제휴/이벤트</option></select><div class="mini" id="approvePlanDesc" style="margin-top:6px">체험: 체험용. 기본 7일. 끝나면 다시 신청해야 해요.</div></div>
+      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">기간 (일수 - 직접 입력 가능)</label><div class="row" style="margin-top:6px"><input id="approveDays" type="number" inputmode="numeric" min="1" max="3650" value="7" style="flex:1"><span class="mini" style="align-self:center">일</span></div><div class="row" style="margin-top:6px"><button class="btn day-chip" type="button" data-days="7" style="width:auto;padding:6px 10px;font-size:12px">7일</button><button class="btn day-chip" type="button" data-days="30" style="width:auto;padding:6px 10px;font-size:12px">30일</button><button class="btn day-chip" type="button" data-days="90" style="width:auto;padding:6px 10px;font-size:12px">90일</button><button class="btn day-chip" type="button" data-days="365" style="width:auto;padding:6px 10px;font-size:12px">365일</button><button class="btn day-chip" type="button" data-days="3650" style="width:auto;padding:6px 10px;font-size:12px">10년(3650일)</button></div><div class="mini" style="margin-top:6px">1~3650일 사이로 직접 숫자를 적어도 돼요. 예: 14일, 100일, 1000일</div></div>
+      <div class="mini" style="margin-top:8px">수락하면 상태가 승인됨으로 바뀌고, 기간이 오늘부터 일수만큼 정해집니다. 체험이면 체험 종료일, 프로/특별이면 유료 종료일에 들어갑니다.</div>
+      <div class="row" style="margin-top:12px"><button class="btn btn-dark" id="approveConfirm" type="button">수락하기</button></div>
+      <div class="mini" id="approveMsg" style="margin-top:8px"></div><div id="autoGuideBox" class="hidden" style="margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px"><div style="font-weight:800;font-size:13px">📩 카톡으로 보낼 안내문 (자동 생성)</div><div class="mini" id="autoGuideText" style="margin-top:6px;white-space:pre-line;line-height:1.7"></div><div class="row" style="margin-top:8px"><button class="btn btn-dark" id="copyGuideBtn" type="button">안내문 복사하기</button></div><div class="mini" id="copyGuideMsg" style="margin-top:6px"></div></div>
+    </div>
+  </div>
+
+<div id="detailModal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center;z-index:60">
+  <div class="card" style="width:100%;max-width:720px;margin:0 10px 10px;border-radius:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800" id="detailTitle">상세</div><button class="btn" id="detailClose" type="button" style="width:auto;padding:6px 10px;font-size:12px">닫기</button></div>
+    <div class="mini" id="detailMsg" style="margin-top:6px">불러오는 중...</div>
+    <div id="detailBody" class="hidden" style="margin-top:10px;font-size:14px;line-height:1.8">
+      <div><b>이름:</b> <span id="dName"></span></div>
+      <div><b>이메일:</b> <span id="dEmail"></span></div>
+      <div><b>상태 / 플랜:</b> <span id="dStatusPlan"></span></div>
+      <div><b>기간:</b> <span id="dPeriod"></span></div>
+      <div style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:10px;margin-top:8px"><b>연락처 (관리자만):</b> <span id="dContact"></span><br><button class="btn" id="copyContactBtn" type="button" style="margin-top:8px">연락처 복사</button></div>
+      <div style="margin-top:8px"><b>어떻게 알게 됐어요? / 신청 사유:</b><br><span id="dMessage" style="white-space:pre-line"></span></div>
     </div>
   </div>
 </div>
@@ -89,7 +112,57 @@
 <script>
 var SHARED_CLIENT_ID = '888946226553-slfvr63ei4trs1k9pibokscola24uhvl.apps.googleusercontent.com';
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytV510VqjSklzPdrtGQeTs-fcGiRl3COctikpSz_gJj1vNIjpklLuZ1YNbbZXpFflO5Q/exec';
-var state = { email:'', idToken:'', users:[] };
+var state = { email:'', idToken:'', accessToken:'', users:[], pendingCount:0 };
+// v1.2.3 자동 업데이트: 열 때마다 서버에 최신 버전이 있는지 물어보고, 다르면 알아서 새로고침. ?v= 안 쳐도 됨.
+function checkForUpdate(){
+  try{
+    var cur = APP_VERSION;
+    // ?_check=시간 을 붙여서 캐시 안 타고 새로 받아온다
+    fetch(window.location.pathname + '?_check=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var m = txt.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        if(m && m[1] && m[1] !== cur){
+          window.location.replace(window.location.pathname + '?v=' + encodeURIComponent(m[1]) + '&t=' + Date.now());
+        }
+      }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(checkForUpdate, 300);
+// v1.1 로그인 유지: localStorage에 1시간짜리 세션 저장. 닫았다 다시 열어도 1시간 안에는 자동 로그인.
+function saveAdminSession(obj){
+  try{
+    var data = {email: obj.email, id_token: obj.id_token || '', access_token: obj.access_token || '', exp: Date.now() + 3600*1000};
+    localStorage.setItem('admin_gate_v1', JSON.stringify(data));
+  }catch(e){}
+}
+function loadAdminSession(){
+  try{
+    var raw = localStorage.getItem('admin_gate_v1');
+    if(!raw) return null;
+    var s = JSON.parse(raw);
+    if(!s || !s.email) return null;
+    if(Number(s.exp) <= Date.now()){ try{ localStorage.removeItem('admin_gate_v1'); }catch(e){} return null; }
+    return s;
+  }catch(e){ return null; }
+}
+// 버전관리: 버전은 여기 한 곳만 바꾸면 헤더/타이틀에 다 반영된다. 파일 덮어쓸 때 버전만 올리면 된다.
+var APP_VERSION = 'v1.3.1';
+var APP_BUILD = '2026-12-04';
+var APP_CHANGELOG = 'v1.2.2: requests 대기 신청도 목록에 보이게 고침 + 대기 N명 표시';
+function renderVersion(){
+  try{
+    var els = document.querySelectorAll('[data-app-version]');
+    for(var i=0;i<els.length;i++){ els[i].textContent = APP_VERSION; }
+    var b = document.getElementById('appBuild');
+    if(b) b.textContent = APP_BUILD + ' · ' + APP_CHANGELOG;
+    document.title = '관리자앱 - Builder-a4u ' + APP_VERSION;
+  }catch(e){}
+}
+function clearAdminSession(){
+  try{ localStorage.removeItem('admin_gate_v1'); }catch(e){}
+  clearAdminSession();
+}
 function $(id){ return document.getElementById(id); }
 
 async function verifyIdToken(idToken){
@@ -103,6 +176,28 @@ async function verifyIdToken(idToken){
   return j;
 }
 
+async function verifyAccessToken(accessToken){
+  var r = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(accessToken));
+  var j = await r.json();
+  if(j.error) throw new Error('tokeninfo 실패: ' + j.error);
+  if(j.aud && j.aud !== SHARED_CLIENT_ID) throw new Error('Client ID 불일치');
+  if(!j.email) throw new Error('이메일 없음');
+  return j;
+}
+async function handleAccessToken(accessToken){
+  try{
+    $('loginMsg').textContent = '확인 중입니다...';
+    var info = await verifyAccessToken(accessToken);
+    state.email = String(info.email).trim().toLowerCase();
+    state.accessToken = accessToken;
+    state.idToken = '';
+    saveAdminSession({email:state.email, access_token:accessToken});
+    $('loginMsg').innerHTML = '<span class="ok">✅ 로그인됨: ' + state.email + '</span>';
+    await loadList();
+  }catch(e){
+    $('loginMsg').innerHTML = '<span class="err">검증 실패: ' + e.message + '</span>';
+  }
+}
 async function handleCredential(res){
   try{
     var idToken = res && res.credential;
@@ -111,7 +206,8 @@ async function handleCredential(res){
     var info = await verifyIdToken(idToken);
     state.email = String(info.email).trim().toLowerCase();
     state.idToken = idToken;
-    try{ sessionStorage.setItem('admin_gate_v1', JSON.stringify({email:state.email, id_token:idToken, exp:Number(info.exp)})); }catch(e){}
+    state.accessToken = '';
+    saveAdminSession({email:state.email, id_token:idToken});
     $('loginMsg').innerHTML = '<span class="ok">✅ 로그인됨: ' + state.email + '</span>';
     await loadList();
   }catch(e){
@@ -120,7 +216,7 @@ async function handleCredential(res){
 }
 
 function startLogin(){
-  // 모바일은 팝업 방식이 더 안정적이라 바로 팝업으로 간다
+  $('loginMsg').textContent = '구글 계정 고르는 화면을 여는 중...';
   if(window.google && google.accounts && google.accounts.id){
     try{ google.accounts.id.initialize({client_id:SHARED_CLIENT_ID, callback:handleCredential, auto_select:false}); }catch(e){}
     try{
@@ -133,30 +229,23 @@ function startLogin(){
     startPopupLogin();
   }
 }
-
 function startPopupLogin(){
   if(!window.google || !google.accounts || !google.accounts.oauth2){
-    $('loginMsg').innerHTML = '<span class="err">구글 로그인 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</span>';
+    $('loginMsg').innerHTML = '<span class="err">구글 로그인 모듈을 불러오지 못했습니다. 1초 뒤 다시 눌러 주세요.</span>';
     return;
   }
   try{
     var client = google.accounts.oauth2.initTokenClient({
       client_id: SHARED_CLIENT_ID,
       scope: 'openid email profile',
-      callback: async function(tok){
-        try{
-          if(!tok || !tok.access_token) throw new Error('토큰 없음');
-          var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers:{Authorization:'Bearer ' + tok.access_token}});
-          var j = await r.json();
-          if(!j.email) throw new Error('이메일 없음');
-          // 팝업 방식은 access_token만 주므로, id_token 없이도 admin_list는 이메일로만 호출하지 않고
-          // 반드시 id_token이 필요해서, 여기서는 GIS id 방식으로 다시 시도 안내를 한다.
-          $('loginMsg').innerHTML = '<span class="err">팝업 방식으로는 id_token을 못 받아서, 상단 구글 로그인 버튼을 다시 눌러주세요. (자동 로그인 창이 안 뜨면 브라우저 팝업 차단을 확인해 주세요)</span>';
-        }catch(e){ $('loginMsg').innerHTML = '<span class="err">로그인 실패: ' + e.message + '</span>'; }
+      prompt: 'select_account',
+      callback: function(resp){
+        if(resp && resp.access_token){ handleAccessToken(resp.access_token); }
+        else { $('loginMsg').innerHTML = '<span class="err">구글 로그인 실패. 다시 시도해 주세요.</span>'; }
       }
     });
     client.requestAccessToken();
-  }catch(e){ $('loginMsg').innerHTML = '<span class="err">로그인 시작 실패: ' + e.message + '</span>'; }
+  }catch(e){ $('loginMsg').innerHTML = '<span class="err">로그인 창을 열 수 없습니다: ' + e.message + '</span>'; }
 }
 
 async function loadList(){
@@ -166,7 +255,7 @@ async function loadList(){
     var res = await fetch(SCRIPT_URL, {
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({action:'admin_list', email:state.email, id_token:state.idToken})
+      body: JSON.stringify({action:'admin_list', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || ''})
     });
     var data = await res.json();
     if(data && data.error === 'not_admin'){
@@ -180,10 +269,12 @@ async function loadList(){
       return;
     }
     state.users = data.users || [];
+    state.pendingCount = data.pending_count || 0;
     $('loginCard').classList.add('hidden');
     $('listCard').classList.remove('hidden');
-    $('adminInfo').textContent = state.email + ' · 총 ' + state.users.length + '명';
-    $('listMsg').textContent = '';
+    var pend = state.pendingCount ? ' · 대기 ' + state.pendingCount + '명' : '';
+    $('adminInfo').textContent = state.email + ' · 총 ' + state.users.length + '명' + pend;
+    $('listMsg').textContent = state.pendingCount ? '대기 중인 신청이 ' + state.pendingCount + '건 있어요. 아래 목록에서 대기인 사람을 찾아 수락하기를 눌러 주세요.' : '';
     renderList();
   }catch(e){
     $('listMsg').innerHTML = '<span class="err">불러오기 실패: ' + e.message + '</span>';
@@ -196,6 +287,24 @@ function statusLabel(s){
   if(s==='rejected') return '거절';
   if(s==='expired') return '만료';
   return s || '-';
+}
+// 플랜 한글 표시: 시트에 영어로 저장되지만 화면에는 한글로 보여준다
+function planLabel(plan){
+  var p = String(plan||'').toLowerCase();
+  if(p==='trial') return '체험';
+  if(p==='pro') return '프로';
+  if(p==='special') return '특별';
+  if(p==='paid') return '프로(구)';
+  if(p==='gm' || p==='admin') return '관리자';
+  if(p==='pending') return '대기중';
+  if(p==='none') return '-';
+  return plan || '-';
+}
+function planDesc(plan){
+  if(plan==='trial') return '체험: 체험용. 기본 7일. 끝나면 다시 신청해야 해요.';
+  if(plan==='pro') return '프로: 정식 유료. 기본 30일. 기간 끝나면 연장해 주세요.';
+  if(plan==='special') return '특별: 지인/제휴/이벤트용. 기간은 직접 정해 주세요. (예: 90일, 365일, 3650일)';
+  return '';
 }
 function statusClass(s){
   if(s==='approved') return 'badge-approved';
@@ -216,19 +325,171 @@ function renderList(){
   if(!list.length){ el.innerHTML = '<div class="mini" style="margin-top:12px">보여줄 목록이 없습니다.</div>'; return; }
   el.innerHTML = list.map(function(u){
     var period = '';
-    if(u.plan) period += u.plan + ' ';
+    if(u.plan === 'pending') period += '신청 대기중 · 아래 수락하기를 눌러 플랜/기간을 정해 주세요 ';
+    else if(u.plan) period += planLabel(u.plan) + ' ';
     if(typeof u.remaining_days === 'number') period += '· 남은 일수 ' + u.remaining_days + '일';
     if(u.trial_end) period += '<br>체험 종료: ' + u.trial_end;
     if(u.paid_until) period += '<br>유료 종료: ' + u.paid_until;
     // 연락처는 목록에 절대 안 띄운다. 상세(G3)에서만 관리자용으로 본다.
+    var displayName = u.name || '';
+    if(!displayName && (String(u.plan||'').toLowerCase()==='gm' || String(u.plan||'').toLowerCase()==='admin')) displayName = '관리자';
+    if(!displayName) displayName = '(이름 없음)';
+    var isAdminRow = (String(u.plan||'').toLowerCase()==='gm' || String(u.plan||'').toLowerCase()==='admin');
+    var delBtn = isAdminRow ? '<button class="btn btn-danger" type="button" disabled>관리자 삭제 안 됨</button>' : '<button class="btn btn-danger delete-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(displayName) + '">삭제</button>';
     return '<div class="item">'
-      + '<div class="item-top"><span class="name">' + escapeHtml(u.name || '(이름 없음)') + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
+      + '<div class="item-top"><span class="name">' + escapeHtml(displayName) + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
       + '<div class="email">' + escapeHtml(u.email || '') + '</div>'
       + '<div class="meta">' + (period || '-') + '</div>'
-      + '<div class="row" style="margin-top:10px"><button class="btn" type="button" disabled>승인 (G2)</button><button class="btn" type="button" disabled>기간 설정 (G2)</button></div>'
+      + '<div class="row" style="margin-top:10px"><button class="btn approve-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(u.name||'') + '">' + (u.status==='approved' ? '기간 연장' : '수락하기') + '</button><button class="btn detail-one" type="button" data-email="' + escapeHtml(u.email||'') + '" data-name="' + escapeHtml(displayName) + '">상세</button></div>'
+      + '<div class="row" style="margin-top:6px">' + delBtn + '</div>'
       + '</div>';
   }).join('');
 }
+
+var approveTargetEmail = '';
+function openApprove(email, name, isExtend){
+  approveTargetEmail = email;
+  $('approveTitle').textContent = isExtend ? '기간 연장하기' : '수락하기';
+  $('approveConfirm').textContent = isExtend ? '기간 연장하기' : '수락하기';
+  // 플랜별 기본 기간: 체험 7일, 프로 30일, 특별 30일. 연장일 때도 같은 기본값으로 시작하고, 직접 바꿀 수 있다.
+  var curPlan = '';
+  try{
+    var found = null;
+    for(var i=0;i<state.users.length;i++){ if(state.users[i].email===email){ found = state.users[i]; break; } }
+    if(found && found.plan) curPlan = String(found.plan).toLowerCase();
+  }catch(e){}
+  if(curPlan==='pro') $('approvePlan').value = 'pro';
+  else if(curPlan==='special') $('approvePlan').value = 'special';
+  else $('approvePlan').value = 'trial';
+  // 기존 paid는 pro로 보여준다
+  if(curPlan==='paid') $('approvePlan').value = 'pro';
+  var d = ($('approvePlan').value==='trial') ? 7 : 30;
+  $('approveDays').value = d;
+  $('approvePlanDesc').textContent = planDesc($('approvePlan').value);
+  $('approveTarget').textContent = (name || '(이름 없음)') + ' · ' + email;
+  $('approveMsg').textContent = '';
+  $('approveModal').classList.remove('hidden');
+  $('approveModal').style.display = 'flex';
+}
+function closeApprove(){
+  $('approveModal').classList.add('hidden');
+  $('approveModal').style.display = 'none';
+  approveTargetEmail = '';
+}
+async function confirmApprove(){
+  if(!approveTargetEmail){ $('approveMsg').textContent = '대상을 먼저 선택해 주세요.'; return; }
+  var plan = $('approvePlan').value;
+  var days = Number($('approveDays').value);
+  if(!days || days < 1){ $('approveMsg').innerHTML = '<span class="err">기간을 1일 이상으로 적어 주세요.</span>'; return; }
+  if(days > 3650){ $('approveMsg').innerHTML = '<span class="err">기간은 최대 3650일(10년)까지예요.</span>'; return; }
+  days = Math.floor(days);
+  $('approveMsg').textContent = '수락하는 중입니다...';
+  try{
+    var res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_approve', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:approveTargetEmail, plan:plan, days:days})});
+    var data = await res.json();
+    if(data && data.error === 'not_admin'){ $('approveMsg').innerHTML = '<span class="err">관리자가 아닙니다.</span>'; return; }
+    if(!data || !data.ok){ $('approveMsg').innerHTML = '<span class="err">수락 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
+    $('approveMsg').innerHTML = '<span class="ok">✅ 수락 완료: ' + (data.user && data.user.email || approveTargetEmail) + '</span>';
+    // G4 자동 안내문 1종: 수락 직후 카톡용 안내문 자동 생성
+    try{
+      var endDate = (plan==='trial' ? (data.user && data.user.trial_end) : (data.user && data.user.paid_until)) || '';
+      var planKo = plan==='trial' ? '체험' : (plan==='pro' ? '프로' : '특별');
+      var guide = '안녕하세요, ' + (state.users.find(function(x){return x.email===approveTargetEmail;})?.name || '') + '님!\n빌더앱 승인이 완료됐어요. 🎉\n\n플랜: ' + planKo + ' (' + days + '일)\n종료일: ' + endDate + '\n\n이제 빌더앱에서 로그인하면 바로 사용할 수 있어요.\n로그인이 안 되면 이 채팅으로 알려주세요!';
+      $('autoGuideText').textContent = guide;
+      $('autoGuideBox').classList.remove('hidden');
+      $('copyGuideMsg').textContent = '';
+    }catch(e){}
+    setTimeout(function(){ loadList(); }, 600);
+  }catch(e){ $('approveMsg').innerHTML = '<span class="err">수락 실패: ' + e.message + '</span>'; }
+}
+$('approvePlan').addEventListener('change', function(){
+  $('approvePlanDesc').textContent = planDesc($('approvePlan').value);
+  // 플랜 바꾸면 기본 기간으로 바꿔주되, 이미 직접 적어둔 값은 건드리지 않으려면 그냥 기본값으로만 바꿔준다
+  var d = ($('approvePlan').value==='trial') ? 7 : 30;
+  $('approveDays').value = d;
+});
+document.addEventListener('click', function(e){
+  var chip = e.target.closest && e.target.closest('.day-chip');
+  if(chip){ $('approveDays').value = chip.getAttribute('data-days'); }
+});
+$('approveClose').addEventListener('click', closeApprove);
+$('approveModal').addEventListener('click', function(e){ if(e.target === $('approveModal')) closeApprove(); });
+$('approveConfirm').addEventListener('click', confirmApprove);
+$('approveBtn').addEventListener('click', function(){ $('listMsg').textContent = '목록에서 수락하기 버튼을 눌러 주세요.'; });
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.approve-one');
+  if(b){
+    var em = b.getAttribute('data-email');
+    var nm = b.getAttribute('data-name');
+    var isExt = b.textContent.trim() === '기간 연장';
+    openApprove(em, nm, isExt);
+  }
+});
+
+async function confirmDelete(email, name){
+  var label = (name || '(이름 없음)') + ' · ' + email;
+  if(!confirm('정말 삭제할까요?\n' + label + '\n\n이 사람은 다시 로그인 못 해요.\n신청 내역은 requests에 삭제됨으로 남아요.')) return;
+  $('listMsg').textContent = '삭제하는 중입니다...';
+  try{
+    var res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_delete', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:email})});
+    var data = await res.json();
+    if(data && data.error === 'not_admin'){ $('listMsg').innerHTML = '<span class="err">관리자가 아닙니다.</span>'; return; }
+    if(data && data.error === 'cannot_delete_admin'){ $('listMsg').innerHTML = '<span class="err">관리자는 삭제할 수 없어요.</span>'; return; }
+    if(data && data.error === 'cannot_delete_self'){ $('listMsg').innerHTML = '<span class="err">자기 자신은 삭제할 수 없어요.</span>'; return; }
+    if(!data || !data.ok){ $('listMsg').innerHTML = '<span class="err">삭제 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
+    $('listMsg').innerHTML = '<span class="ok">✅ 삭제 완료: ' + email + '</span>';
+    loadList();
+  }catch(e){ $('listMsg').innerHTML = '<span class="err">삭제 실패: ' + e.message + '</span>'; }
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.delete-one');
+  if(b){ confirmDelete(b.getAttribute('data-email'), b.getAttribute('data-name')); }
+});
+
+
+$('copyGuideBtn').addEventListener('click', function(){
+  var txt = $('autoGuideText').textContent || '';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ $('copyGuideMsg').innerHTML = '<span class="ok">✅ 복사됐어요. 카톡에 붙여넣으면 돼요.</span>'; }); }
+  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); $('copyGuideMsg').innerHTML='<span class="ok">✅ 복사됐어요.</span>';}catch(e){} ta.remove(); }
+});
+function openDetail(email, name){
+  $('detailTitle').textContent = (name || '(이름 없음)') + ' 상세';
+  $('detailMsg').textContent = '불러오는 중...';
+  $('detailBody').classList.add('hidden');
+  $('detailModal').classList.remove('hidden'); $('detailModal').style.display='flex';
+  fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_detail', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:email})})
+    .then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok){ $('detailMsg').innerHTML = '<span class="err">불러오기 실패: ' + (data && data.error || '알 수 없음') + '</span>'; return; }
+      var d = data.detail || {};
+      $('detailMsg').textContent = '';
+      $('detailBody').classList.remove('hidden');
+      $('dName').textContent = d.name || '(이름 없음)';
+      $('dEmail').textContent = d.email || '';
+      $('dStatusPlan').textContent = statusLabel(d.status) + ' / ' + planLabel(d.plan);
+      var per = '';
+      if(d.trial_end) per = '체험 종료: ' + d.trial_end;
+      else if(d.paid_until) per = '유료 종료: ' + d.paid_until;
+      if(per && typeof d.remaining_days === 'number') per += ' (' + d.remaining_days + '일)';
+      $('dPeriod').textContent = per || '-';
+      $('dContact').textContent = d.contact || '(연락처 없음)';
+      $('dMessage').textContent = d.message || '(사유 없음) - 세팅앱에서 어떻게 알게 됐어요? 칸에 예: 원데이세미나 1기 라고 적으면 여기에 보여요';
+    }).catch(function(e){ $('detailMsg').innerHTML = '<span class="err">불러오기 실패: ' + e.message + '</span>'; });
+}
+function closeDetail(){ $('detailModal').classList.add('hidden'); $('detailModal').style.display='none'; }
+$('detailClose').addEventListener('click', closeDetail);
+$('detailModal').addEventListener('click', function(e){ if(e.target===$('detailModal')) closeDetail(); });
+$('copyContactBtn').addEventListener('click', function(){
+  var txt = $('dContact').textContent || '';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ $('detailMsg').innerHTML = '<span class="ok">✅ 연락처 복사됐어요.</span>'; }); }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.detail-one');
+  if(b){ openDetail(b.getAttribute('data-email'), b.getAttribute('data-name')); }
+});
+// 수락창 닫을 때 자동 안내문도 숨기기
+var _origCloseApprove = closeApprove;
+closeApprove = function(){ try{ $('autoGuideBox').classList.add('hidden'); }catch(e){} _origCloseApprove(); };
+
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
 $('loginBtn').addEventListener('click', startLogin);
@@ -237,24 +498,29 @@ $('searchInput').addEventListener('input', renderList);
 $('statusFilter').addEventListener('change', renderList);
 $('logoutBtn').addEventListener('click', function(){
   state.email=''; state.idToken=''; state.users=[];
-  try{ sessionStorage.removeItem('admin_gate_v1'); }catch(e){}
+  clearAdminSession();
   try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
   $('listCard').classList.add('hidden');
   $('loginCard').classList.remove('hidden');
   $('loginMsg').textContent = '로그아웃됨. 다른 계정으로 로그인해 주세요.';
 });
 
-// 자동 로그인: 저장된 토큰이 1시간 안 지났으면 바로 검증하고 목록 불러오기
+renderVersion();
+// v1.1 자동 로그인: localStorage에 1시간 세션이 있으면 바로 검증하고 목록 불러오기. 1시간 지나면 로그인 다시 물어본다.
 (function(){
   try{
-    var saved = JSON.parse(sessionStorage.getItem('admin_gate_v1') || 'null');
-    if(saved && saved.id_token && saved.email && Number(saved.exp)*1000 > Date.now()){
+    var saved = loadAdminSession();
+    if(!saved) return;
+    if(saved.id_token && Number(saved.exp) > Date.now()){
       state.email = saved.email; state.idToken = saved.id_token;
-      verifyIdToken(saved.id_token).then(function(){ loadList(); }).catch(function(){});
+      verifyIdToken(saved.id_token).then(function(){ loadList(); }).catch(function(){ clearAdminSession(); });
+    } else if(saved.access_token && Number(saved.exp) > Date.now()){
+      state.email = saved.email; state.accessToken = saved.access_token;
+      verifyAccessToken(saved.access_token).then(function(){ loadList(); }).catch(function(){ clearAdminSession(); });
     }
   }catch(e){}
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'))}</script>
-</body>
+
+  </body>
 </html>
