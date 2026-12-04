@@ -1,34 +1,251 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>builder-admin 🛠️</title>
-<meta name="apple-mobile-web-app-title" content="builder-admin">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#4f46e5">
-<link rel="manifest" href="./manifest.json?v=9.1.36-1796389460938">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9.1.36-1796389460938">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9.1.36-1796389460938">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=9.1.36-1796389460938">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>관리자앱 - Builder-a4u v0.1-G1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-  body { margin:0; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#fff; color:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
-  .icon { width:120px; height:120px; background:#4f46e5; border-radius:28px; display:flex; align-items:center; justify-content:center; font-size:64px; box-shadow:0 8px 24px rgba(0,0,0,0.15); }
-  h1 { margin:24px 0 8px; font-size:28px; font-weight:900; }
-  p { opacity:0.6; font-size:14px; }
-  .badge { margin-top:16px; padding:6px 12px; background:#4f46e5; color:#fff; border-radius:999px; font-size:12px; font-weight:700; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Optimistic','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#0f172a}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:20px;margin:6px 0 4px}
+  .sub{font-size:13px;color:#64748b;line-height:1.6}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+  .btn-dark{background:#0f172a;color:#fff;border-color:#0f172a}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px}
+  .row .btn{flex:1}
+  input,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px 12px;font-size:14px;outline:none;background:#fff}
+  .item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+  .item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .name{font-weight:800;font-size:15px}
+  .email{font-size:12px;color:#64748b;word-break:break-all}
+  .badge{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;white-space:nowrap}
+  .badge-approved{background:#dcfce7;color:#166534}
+  .badge-pending{background:#fef9c3;color:#854d0e}
+  .badge-rejected{background:#fee2e2;color:#991b1b}
+  .badge-expired{background:#e2e8f0;color:#475569}
+  .meta{font-size:12px;color:#334155;margin-top:6px;line-height:1.7}
+  .mini{font-size:12px;color:#64748b;line-height:1.6}
+  .ok{color:#15803d}.err{color:#dc2626}
+  .hidden{display:none}
 </style>
 </head>
 <body>
-<div class="icon">🛠️</div>
-<h1>builder-admin</h1>
-<p>AI가 생성한 PWA 앱 - v9.1.36</p>
-<div class="badge">#4f46e5 🛠️</div>
+<div class="wrap">
+  <h1>관리자앱 v0.1-G1 <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">P2-G1 목록만</span></h1>
+  <div class="sub">가입 요청 목록만 보여줍니다. 연락처는 목록에 안 뜹니다.<br>승인 / 기간 설정은 G2에서 만듭니다.</div>
+
+  <div class="card" id="loginCard">
+    <div style="font-weight:800;font-size:14px">관리자 로그인</div>
+    <div class="mini" style="margin-top:6px">관리자 구글 계정으로 로그인하세요. 관리자가 아니면 목록이 안 열립니다.</div>
+    <div style="margin-top:10px"><button class="btn btn-dark" id="loginBtn" type="button">구글 로그인</button></div>
+    <div class="mini" id="loginMsg" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card hidden" id="listCard">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+      <div><div style="font-weight:800">가입자 목록</div><div class="mini" id="adminInfo"></div></div>
+      <button class="btn" id="logoutBtn" type="button" style="width:auto;padding:8px 12px;font-size:12px">로그아웃</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <input id="searchInput" placeholder="이름 또는 이메일로 검색">
+      <select id="statusFilter" style="max-width:140px">
+        <option value="all">전체 상태</option>
+        <option value="approved">승인됨</option>
+        <option value="pending">대기</option>
+        <option value="rejected">거절</option>
+        <option value="expired">만료</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="reloadBtn" type="button">새로고침</button>
+      <button class="btn" id="approveBtn" type="button" disabled>승인 (G2에서 만듦)</button>
+    </div>
+    <div class="mini" id="listMsg" style="margin-top:8px"></div>
+    <div id="list"></div>
+    <div class="card" style="background:#fffbeb;border-color:#fde68a">
+      <div style="font-weight:800;font-size:13px">G2에서 만들 것</div>
+      <div class="mini">승인 버튼 / 기간 설정 버튼은 지금은 눌리지 않게 해뒀습니다. G2에서 연결합니다.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" type="button" disabled>기간 설정 (G2)</button>
+        <button class="btn" type="button" disabled>상세 보기 (G3)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW ok', r.scope)).catch(e=>console.log('SW fail', e)));
+var SHARED_CLIENT_ID = '888946226553-slfvr63ei4trs1k9pibokscola24uhvl.apps.googleusercontent.com';
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytV510VqjSklzPdrtGQeTs-fcGiRl3COctikpSz_gJj1vNIjpklLuZ1YNbbZXpFflO5Q/exec';
+var state = { email:'', idToken:'', users:[] };
+function $(id){ return document.getElementById(id); }
+
+async function verifyIdToken(idToken){
+  var r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+  var j = await r.json();
+  if(j.error) throw new Error('tokeninfo 실패: ' + j.error);
+  if(j.aud !== SHARED_CLIENT_ID) throw new Error('Client ID 불일치');
+  if(Number(j.exp)*1000 < Date.now()) throw new Error('토큰 만료');
+  if(j.email_verified !== 'true' && j.email_verified !== true) throw new Error('이메일 미인증');
+  if(!j.email) throw new Error('이메일 없음');
+  return j;
 }
+
+async function handleCredential(res){
+  try{
+    var idToken = res && res.credential;
+    if(!idToken){ $('loginMsg').innerHTML = '<span class="err">구글 로그인 실패. 다시 시도해 주세요.</span>'; return; }
+    $('loginMsg').textContent = '확인 중입니다...';
+    var info = await verifyIdToken(idToken);
+    state.email = String(info.email).trim().toLowerCase();
+    state.idToken = idToken;
+    try{ sessionStorage.setItem('admin_gate_v1', JSON.stringify({email:state.email, id_token:idToken, exp:Number(info.exp)})); }catch(e){}
+    $('loginMsg').innerHTML = '<span class="ok">✅ 로그인됨: ' + state.email + '</span>';
+    await loadList();
+  }catch(e){
+    $('loginMsg').innerHTML = '<span class="err">검증 실패: ' + e.message + '</span>';
+  }
+}
+
+function startLogin(){
+  // 모바일은 팝업 방식이 더 안정적이라 바로 팝업으로 간다
+  if(window.google && google.accounts && google.accounts.id){
+    try{ google.accounts.id.initialize({client_id:SHARED_CLIENT_ID, callback:handleCredential, auto_select:false}); }catch(e){}
+    try{
+      google.accounts.id.prompt(function(n){
+        if(n && (n.isNotDisplayed() || n.isSkippedMoment())) startPopupLogin();
+      });
+      return;
+    }catch(e){ startPopupLogin(); }
+  } else {
+    startPopupLogin();
+  }
+}
+
+function startPopupLogin(){
+  if(!window.google || !google.accounts || !google.accounts.oauth2){
+    $('loginMsg').innerHTML = '<span class="err">구글 로그인 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</span>';
+    return;
+  }
+  try{
+    var client = google.accounts.oauth2.initTokenClient({
+      client_id: SHARED_CLIENT_ID,
+      scope: 'openid email profile',
+      callback: async function(tok){
+        try{
+          if(!tok || !tok.access_token) throw new Error('토큰 없음');
+          var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers:{Authorization:'Bearer ' + tok.access_token}});
+          var j = await r.json();
+          if(!j.email) throw new Error('이메일 없음');
+          // 팝업 방식은 access_token만 주므로, id_token 없이도 admin_list는 이메일로만 호출하지 않고
+          // 반드시 id_token이 필요해서, 여기서는 GIS id 방식으로 다시 시도 안내를 한다.
+          $('loginMsg').innerHTML = '<span class="err">팝업 방식으로는 id_token을 못 받아서, 상단 구글 로그인 버튼을 다시 눌러주세요. (자동 로그인 창이 안 뜨면 브라우저 팝업 차단을 확인해 주세요)</span>';
+        }catch(e){ $('loginMsg').innerHTML = '<span class="err">로그인 실패: ' + e.message + '</span>'; }
+      }
+    });
+    client.requestAccessToken();
+  }catch(e){ $('loginMsg').innerHTML = '<span class="err">로그인 시작 실패: ' + e.message + '</span>'; }
+}
+
+async function loadList(){
+  $('listMsg').textContent = '목록을 불러오는 중입니다...';
+  try{
+    // POST로 보낸다. GET ?id_token= 방식은 URL에 토큰이 남아서 안 쓴다.
+    var res = await fetch(SCRIPT_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action:'admin_list', email:state.email, id_token:state.idToken})
+    });
+    var data = await res.json();
+    if(data && data.error === 'not_admin'){
+      $('loginCard').classList.remove('hidden');
+      $('listCard').classList.add('hidden');
+      $('loginMsg').innerHTML = '<span class="err">관리자가 아닙니다. 관리자 계정으로 다시 로그인해 주세요. (' + state.email + ')</span>';
+      return;
+    }
+    if(!data || !data.ok){
+      $('listMsg').innerHTML = '<span class="err">불러오기 실패: ' + (data && data.error || '알 수 없음') + '</span>';
+      return;
+    }
+    state.users = data.users || [];
+    $('loginCard').classList.add('hidden');
+    $('listCard').classList.remove('hidden');
+    $('adminInfo').textContent = state.email + ' · 총 ' + state.users.length + '명';
+    $('listMsg').textContent = '';
+    renderList();
+  }catch(e){
+    $('listMsg').innerHTML = '<span class="err">불러오기 실패: ' + e.message + '</span>';
+  }
+}
+
+function statusLabel(s){
+  if(s==='approved') return '승인됨';
+  if(s==='pending') return '대기';
+  if(s==='rejected') return '거절';
+  if(s==='expired') return '만료';
+  return s || '-';
+}
+function statusClass(s){
+  if(s==='approved') return 'badge-approved';
+  if(s==='pending') return 'badge-pending';
+  if(s==='rejected') return 'badge-rejected';
+  return 'badge-expired';
+}
+
+function renderList(){
+  var q = ($('searchInput').value || '').trim().toLowerCase();
+  var f = $('statusFilter').value;
+  var list = state.users.filter(function(u){
+    if(f !== 'all' && (u.status||'') !== f) return false;
+    if(q && !((u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  var el = $('list');
+  if(!list.length){ el.innerHTML = '<div class="mini" style="margin-top:12px">보여줄 목록이 없습니다.</div>'; return; }
+  el.innerHTML = list.map(function(u){
+    var period = '';
+    if(u.plan) period += u.plan + ' ';
+    if(typeof u.remaining_days === 'number') period += '· 남은 일수 ' + u.remaining_days + '일';
+    if(u.trial_end) period += '<br>체험 종료: ' + u.trial_end;
+    if(u.paid_until) period += '<br>유료 종료: ' + u.paid_until;
+    // 연락처는 목록에 절대 안 띄운다. 상세(G3)에서만 관리자용으로 본다.
+    return '<div class="item">'
+      + '<div class="item-top"><span class="name">' + escapeHtml(u.name || '(이름 없음)') + '</span><span class="badge ' + statusClass(u.status) + '">' + statusLabel(u.status) + '</span></div>'
+      + '<div class="email">' + escapeHtml(u.email || '') + '</div>'
+      + '<div class="meta">' + (period || '-') + '</div>'
+      + '<div class="row" style="margin-top:10px"><button class="btn" type="button" disabled>승인 (G2)</button><button class="btn" type="button" disabled>기간 설정 (G2)</button></div>'
+      + '</div>';
+  }).join('');
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+$('loginBtn').addEventListener('click', startLogin);
+$('reloadBtn').addEventListener('click', loadList);
+$('searchInput').addEventListener('input', renderList);
+$('statusFilter').addEventListener('change', renderList);
+$('logoutBtn').addEventListener('click', function(){
+  state.email=''; state.idToken=''; state.users=[];
+  try{ sessionStorage.removeItem('admin_gate_v1'); }catch(e){}
+  try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
+  $('listCard').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+  $('loginMsg').textContent = '로그아웃됨. 다른 계정으로 로그인해 주세요.';
+});
+
+// 자동 로그인: 저장된 토큰이 1시간 안 지났으면 바로 검증하고 목록 불러오기
+(function(){
+  try{
+    var saved = JSON.parse(sessionStorage.getItem('admin_gate_v1') || 'null');
+    if(saved && saved.id_token && saved.email && Number(saved.exp)*1000 > Date.now()){
+      state.email = saved.email; state.idToken = saved.id_token;
+      verifyIdToken(saved.id_token).then(function(){ loadList(); }).catch(function(){});
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
