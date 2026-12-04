@@ -1,4 +1,4 @@
-const CACHE_NAME = 'builder-admin-v9.1.36';
+const CACHE_NAME = 'builder-admin-v1.0.0';
 const urlsToCache = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

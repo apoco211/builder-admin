@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>관리자앱 - Builder-a4u v0.1-G1</title>
+<title>builder-admin</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -33,6 +33,14 @@
   .ok{color:#15803d}.err{color:#dc2626}
   .hidden{display:none}
 </style>
+<link rel="manifest" href="./manifest.json?v=1.0.0-1796389604032">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1.0.0-1796389604032">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-title" content="builder-admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.0.0-1796389604032">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.0.0-1796389604032">
 </head>
 <body>
 <div class="wrap">
@@ -247,5 +255,6 @@ $('logoutBtn').addEventListener('click', function(){
   }catch(e){}
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'))}</script>
 </body>
 </html>
