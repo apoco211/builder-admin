@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>관리자앱 - Builder-a4u v1.1</title>
+<title>관리자앱 - Builder-a4u v1.2.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -31,13 +31,13 @@
   .meta{font-size:12px;color:#334155;margin-top:6px;line-height:1.7}
   .mini{font-size:12px;color:#64748b;line-height:1.6}
   .ok{color:#15803d}.err{color:#dc2626}
-  .hidden{display:none}
+  .hidden{display:none !important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>관리자앱 v1.1 <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">v1.1 · 로그인 1시간 유지 · 버튼 고침</span></h1>
-  <div class="sub">가입 요청을 보고, 수락하고, 기간을 정합니다. 연락처는 목록에 안 뜹니다. 상세는 G3에서 만듭니다.</div>
+  <h1>관리자앱 <span data-app-version>v1.1.1</span> <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:4px 8px;border-radius:999px">로그인 1시간 유지</span></h1>
+  <div class="sub">가입 요청을 보고, 수락하고, 기간을 정합니다. 연락처는 목록에 안 뜹니다. 상세는 G3에서 만듭니다.<div class="mini" id="appBuild" style="margin-top:4px">2026-12-04 · v1.2.0: 플랜 체험/프로/특별 정리 + 기간 자유 입력(1~3650일) + 플랜 한글 표시</div></div>
 
   <div class="card" id="loginCard">
     <div style="font-weight:800;font-size:14px">관리자 로그인</div>
@@ -63,13 +63,13 @@
     </div>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="reloadBtn" type="button">새로고침</button>
-      <button class="btn" id="approveBtn" type="button">아래 목록에서 사람 카드의 수락하기 버튼을 눌러 주세요</button>
+      <button class="btn" id="approveBtn" type="button">선택한 사람 수락하기 (아래 목록에서 선택)</button>
     </div>
     <div class="mini" id="listMsg" style="margin-top:8px"></div>
     <div id="list"></div>
     <div class="card" style="background:#fffbeb;border-color:#fde68a">
       <div style="font-weight:800;font-size:13px">G3에서 만들 것</div>
-      <div class="mini">승인 / 기간 설정은 G2에서 연결했습니다. 각 사람 카드에 있는 [수락하기 / 기간 연장] 버튼을 눌러 주세요. 상세 보기는 G3에서 만듭니다.</div>
+      <div class="mini">승인 / 기간 설정은 G2에서 연결했습니다. 상세 보기는 G3에서 만듭니다.</div>
       <div class="row" style="margin-top:10px">
         
         
@@ -78,6 +78,18 @@
   </div>
 </div>
 
+<div id="approveModal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center;z-index:50">
+    <div class="card" style="width:100%;max-width:720px;margin:0 10px 10px;border-radius:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800" id="approveTitle">수락하기</div><button class="btn" id="approveClose" onclick="document.getElementById('approveModal').style.display='none'; document.getElementById('approveModal').classList.add('hidden');" type="button" style="width:auto;padding:6px 10px;font-size:12px">닫기</button></div>
+      <div class="mini" id="approveTarget" style="margin-top:6px"></div>
+      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">권한 (플랜)</label><select id="approvePlan" style="margin-top:6px"><option value="trial">체험 - 체험용</option><option value="pro">프로 - 정식 유료</option><option value="special">특별 - 지인/제휴/이벤트</option></select><div class="mini" id="approvePlanDesc" style="margin-top:6px">체험: 체험용. 기본 7일. 끝나면 다시 신청해야 해요.</div></div>
+      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">기간 (일수 - 직접 입력 가능)</label><div class="row" style="margin-top:6px"><input id="approveDays" type="number" inputmode="numeric" min="1" max="3650" value="7" style="flex:1"><span class="mini" style="align-self:center">일</span></div><div class="row" style="margin-top:6px"><button class="btn day-chip" type="button" data-days="7" style="width:auto;padding:6px 10px;font-size:12px">7일</button><button class="btn day-chip" type="button" data-days="30" style="width:auto;padding:6px 10px;font-size:12px">30일</button><button class="btn day-chip" type="button" data-days="90" style="width:auto;padding:6px 10px;font-size:12px">90일</button><button class="btn day-chip" type="button" data-days="365" style="width:auto;padding:6px 10px;font-size:12px">365일</button><button class="btn day-chip" type="button" data-days="3650" style="width:auto;padding:6px 10px;font-size:12px">10년(3650일)</button></div><div class="mini" style="margin-top:6px">1~3650일 사이로 직접 숫자를 적어도 돼요. 예: 14일, 100일, 1000일</div></div>
+      <div class="mini" style="margin-top:8px">수락하면 상태가 승인됨으로 바뀌고, 기간이 오늘부터 일수만큼 정해집니다. 체험이면 체험 종료일, 프로/특별이면 유료 종료일에 들어갑니다.</div>
+      <div class="row" style="margin-top:12px"><button class="btn btn-dark" id="approveConfirm" type="button">수락하기</button></div>
+      <div class="mini" id="approveMsg" style="margin-top:8px"></div>
+    </div>
+  </div>
+
 <script>
 var SHARED_CLIENT_ID = '888946226553-slfvr63ei4trs1k9pibokscola24uhvl.apps.googleusercontent.com';
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytV510VqjSklzPdrtGQeTs-fcGiRl3COctikpSz_gJj1vNIjpklLuZ1YNbbZXpFflO5Q/exec';
@@ -85,10 +97,8 @@ var state = { email:'', idToken:'', accessToken:'', users:[] };
 // v1.1 로그인 유지: localStorage에 1시간짜리 세션 저장. 닫았다 다시 열어도 1시간 안에는 자동 로그인.
 function saveAdminSession(obj){
   try{
-    var data = Object.assign({}, obj, {exp: Date.now() + 3600*1000});
+    var data = {email: obj.email, id_token: obj.id_token || '', access_token: obj.access_token || '', exp: Date.now() + 3600*1000};
     localStorage.setItem('admin_gate_v1', JSON.stringify(data));
-    // 옛날 sessionStorage에 남은 것도 같이 지워서 꼬이지 않게
-    clearAdminSession();
   }catch(e){}
 }
 function loadAdminSession(){
@@ -97,9 +107,22 @@ function loadAdminSession(){
     if(!raw) return null;
     var s = JSON.parse(raw);
     if(!s || !s.email) return null;
-    if(Number(s.exp)*1 <= Date.now()){ localStorage.removeItem('admin_gate_v1'); return null; }
+    if(Number(s.exp) <= Date.now()){ try{ localStorage.removeItem('admin_gate_v1'); }catch(e){} return null; }
     return s;
   }catch(e){ return null; }
+}
+// 버전관리: 버전은 여기 한 곳만 바꾸면 헤더/타이틀에 다 반영된다. 파일 덮어쓸 때 버전만 올리면 된다.
+var APP_VERSION = 'v1.2.0';
+var APP_BUILD = '2026-12-04';
+var APP_CHANGELOG = 'v1.2.0: 플랜 체험/프로/특별 정리 + 기간 자유 입력(1~3650일) + 플랜 한글 표시';
+function renderVersion(){
+  try{
+    var els = document.querySelectorAll('[data-app-version]');
+    for(var i=0;i<els.length;i++){ els[i].textContent = APP_VERSION; }
+    var b = document.getElementById('appBuild');
+    if(b) b.textContent = APP_BUILD + ' · ' + APP_CHANGELOG;
+    document.title = '관리자앱 - Builder-a4u ' + APP_VERSION;
+  }catch(e){}
 }
 function clearAdminSession(){
   try{ localStorage.removeItem('admin_gate_v1'); }catch(e){}
@@ -133,10 +156,7 @@ async function handleAccessToken(accessToken){
     state.email = String(info.email).trim().toLowerCase();
     state.accessToken = accessToken;
     state.idToken = '';
-    var exp = Math.floor(Date.now()/1000) + 3600;
-    if(info.exp) exp = Number(info.exp);
-    else if(info.expires_in) exp = Math.floor(Date.now()/1000) + Number(info.expires_in);
-    saveAdminSession({email:state.email, id_token:idToken});
+    saveAdminSession({email:state.email, access_token:accessToken});
     $('loginMsg').innerHTML = '<span class="ok">✅ 로그인됨: ' + state.email + '</span>';
     await loadList();
   }catch(e){
@@ -231,6 +251,23 @@ function statusLabel(s){
   if(s==='expired') return '만료';
   return s || '-';
 }
+// 플랜 한글 표시: 시트에 영어로 저장되지만 화면에는 한글로 보여준다
+function planLabel(plan){
+  var p = String(plan||'').toLowerCase();
+  if(p==='trial') return '체험';
+  if(p==='pro') return '프로';
+  if(p==='special') return '특별';
+  if(p==='paid') return '프로(구)';
+  if(p==='gm' || p==='admin') return '관리자';
+  if(p==='none') return '-';
+  return plan || '-';
+}
+function planDesc(plan){
+  if(plan==='trial') return '체험: 체험용. 기본 7일. 끝나면 다시 신청해야 해요.';
+  if(plan==='pro') return '프로: 정식 유료. 기본 30일. 기간 끝나면 연장해 주세요.';
+  if(plan==='special') return '특별: 지인/제휴/이벤트용. 기간은 직접 정해 주세요. (예: 90일, 365일, 3650일)';
+  return '';
+}
 function statusClass(s){
   if(s==='approved') return 'badge-approved';
   if(s==='pending') return 'badge-pending';
@@ -250,7 +287,7 @@ function renderList(){
   if(!list.length){ el.innerHTML = '<div class="mini" style="margin-top:12px">보여줄 목록이 없습니다.</div>'; return; }
   el.innerHTML = list.map(function(u){
     var period = '';
-    if(u.plan) period += u.plan + ' ';
+    if(u.plan) period += planLabel(u.plan) + ' ';
     if(typeof u.remaining_days === 'number') period += '· 남은 일수 ' + u.remaining_days + '일';
     if(u.trial_end) period += '<br>체험 종료: ' + u.trial_end;
     if(u.paid_until) period += '<br>유료 종료: ' + u.paid_until;
@@ -268,6 +305,22 @@ var approveTargetEmail = '';
 function openApprove(email, name, isExtend){
   approveTargetEmail = email;
   $('approveTitle').textContent = isExtend ? '기간 연장하기' : '수락하기';
+  $('approveConfirm').textContent = isExtend ? '기간 연장하기' : '수락하기';
+  // 플랜별 기본 기간: 체험 7일, 프로 30일, 특별 30일. 연장일 때도 같은 기본값으로 시작하고, 직접 바꿀 수 있다.
+  var curPlan = '';
+  try{
+    var found = null;
+    for(var i=0;i<state.users.length;i++){ if(state.users[i].email===email){ found = state.users[i]; break; } }
+    if(found && found.plan) curPlan = String(found.plan).toLowerCase();
+  }catch(e){}
+  if(curPlan==='pro') $('approvePlan').value = 'pro';
+  else if(curPlan==='special') $('approvePlan').value = 'special';
+  else $('approvePlan').value = 'trial';
+  // 기존 paid는 pro로 보여준다
+  if(curPlan==='paid') $('approvePlan').value = 'pro';
+  var d = ($('approvePlan').value==='trial') ? 7 : 30;
+  $('approveDays').value = d;
+  $('approvePlanDesc').textContent = planDesc($('approvePlan').value);
   $('approveTarget').textContent = (name || '(이름 없음)') + ' · ' + email;
   $('approveMsg').textContent = '';
   $('approveModal').classList.remove('hidden');
@@ -282,6 +335,9 @@ async function confirmApprove(){
   if(!approveTargetEmail){ $('approveMsg').textContent = '대상을 먼저 선택해 주세요.'; return; }
   var plan = $('approvePlan').value;
   var days = Number($('approveDays').value);
+  if(!days || days < 1){ $('approveMsg').innerHTML = '<span class="err">기간을 1일 이상으로 적어 주세요.</span>'; return; }
+  if(days > 3650){ $('approveMsg').innerHTML = '<span class="err">기간은 최대 3650일(10년)까지예요.</span>'; return; }
+  days = Math.floor(days);
   $('approveMsg').textContent = '수락하는 중입니다...';
   try{
     var res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'admin_approve', email:state.email, id_token:state.idToken || '', access_token:state.accessToken || '', target_email:approveTargetEmail, plan:plan, days:days})});
@@ -292,9 +348,20 @@ async function confirmApprove(){
     setTimeout(function(){ closeApprove(); loadList(); }, 600);
   }catch(e){ $('approveMsg').innerHTML = '<span class="err">수락 실패: ' + e.message + '</span>'; }
 }
+$('approvePlan').addEventListener('change', function(){
+  $('approvePlanDesc').textContent = planDesc($('approvePlan').value);
+  // 플랜 바꾸면 기본 기간으로 바꿔주되, 이미 직접 적어둔 값은 건드리지 않으려면 그냥 기본값으로만 바꿔준다
+  var d = ($('approvePlan').value==='trial') ? 7 : 30;
+  $('approveDays').value = d;
+});
+document.addEventListener('click', function(e){
+  var chip = e.target.closest && e.target.closest('.day-chip');
+  if(chip){ $('approveDays').value = chip.getAttribute('data-days'); }
+});
 $('approveClose').addEventListener('click', closeApprove);
+$('approveModal').addEventListener('click', function(e){ if(e.target === $('approveModal')) closeApprove(); });
 $('approveConfirm').addEventListener('click', confirmApprove);
-$('approveBtn').addEventListener('click', function(){ $('listMsg').textContent = '아래 각 사람 카드에 있는 [수락하기 / 기간 연장] 버튼을 눌러 주세요.'; });
+$('approveBtn').addEventListener('click', function(){ $('listMsg').textContent = '목록에서 수락하기 버튼을 눌러 주세요.'; });
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('.approve-one');
   if(b){
@@ -312,7 +379,7 @@ $('reloadBtn').addEventListener('click', loadList);
 $('searchInput').addEventListener('input', renderList);
 $('statusFilter').addEventListener('change', renderList);
 $('logoutBtn').addEventListener('click', function(){
-  state.email=''; state.idToken=''; state.accessToken=''; state.users=[];
+  state.email=''; state.idToken=''; state.users=[];
   clearAdminSession();
   try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
   $('listCard').classList.add('hidden');
@@ -320,28 +387,22 @@ $('logoutBtn').addEventListener('click', function(){
   $('loginMsg').textContent = '로그아웃됨. 다른 계정으로 로그인해 주세요.';
 });
 
-// 자동 로그인: 저장된 토큰이 1시간 안 지났으면 바로 검증하고 목록 불러오기
+renderVersion();
+// v1.1 자동 로그인: localStorage에 1시간 세션이 있으면 바로 검증하고 목록 불러오기. 1시간 지나면 로그인 다시 물어본다.
 (function(){
   try{
-    var saved = JSON.parse(sessionStorage.getItem('admin_gate_v1') || 'null');
-    if(saved && saved.id_token && saved.email && Number(saved.exp)*1000 > Date.now()){
+    var saved = loadAdminSession();
+    if(!saved) return;
+    if(saved.id_token && Number(saved.exp) > Date.now()){
       state.email = saved.email; state.idToken = saved.id_token;
-      verifyIdToken(saved.id_token).then(function(){ loadList(); }).catch(function(){});
+      verifyIdToken(saved.id_token).then(function(){ loadList(); }).catch(function(){ clearAdminSession(); });
+    } else if(saved.access_token && Number(saved.exp) > Date.now()){
+      state.email = saved.email; state.accessToken = saved.access_token;
+      verifyAccessToken(saved.access_token).then(function(){ loadList(); }).catch(function(){ clearAdminSession(); });
     }
   }catch(e){}
 })();
 </script>
 
-  <div id="approveModal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50">
-    <div class="card" style="width:100%;max-width:720px;margin:0 10px 10px;border-radius:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800" id="approveTitle">수락하기</div><button class="btn" id="approveClose" type="button" style="width:auto;padding:6px 10px;font-size:12px">닫기</button></div>
-      <div class="mini" id="approveTarget" style="margin-top:6px"></div>
-      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">권한 (플랜)</label><select id="approvePlan" style="margin-top:6px"><option value="trial">체험 (trial)</option><option value="paid">유료 (paid)</option></select></div>
-      <div style="margin-top:10px"><label style="font-size:12px;font-weight:700">기간 (일수)</label><select id="approveDays" style="margin-top:6px"><option value="7">7일</option><option value="30" selected>30일</option><option value="90">90일</option><option value="365">365일</option></select></div>
-      <div class="mini" style="margin-top:8px">수락하면 상태가 승인됨으로 바뀌고, 기간이 오늘부터 일수만큼 정해집니다. 체험이면 체험 종료일, 유료면 유료 종료일에 들어갑니다.</div>
-      <div class="row" style="margin-top:12px"><button class="btn btn-dark" id="approveConfirm" type="button">수락하기</button></div>
-      <div class="mini" id="approveMsg" style="margin-top:8px"></div>
-    </div>
-  </div>
-</body>
+  </body>
 </html>
